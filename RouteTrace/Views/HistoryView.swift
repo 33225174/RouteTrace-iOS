@@ -28,7 +28,7 @@ struct HistoryView: View {
             case .reached:
                 matchesFilter = record.summary.destinationReached
             case .hasLoss:
-                matchesFilter = record.summary.averageLossPercent > 0
+                matchesFilter = record.summary.effectiveLossPercent > 0 || !record.summary.destinationReached
             }
 
             guard matchesFilter else { return false }

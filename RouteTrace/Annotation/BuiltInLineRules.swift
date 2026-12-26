@@ -153,6 +153,17 @@ enum BuiltInLineRules {
             impliedOrg: "China Mobile CMIN2 (AS58807)"
         ),
         BuiltInLineRule(
+            id: "cidr-cm-cmin2-v6",
+            matcher: .cidr("2402:4f00::/32"),
+            label: "移动 CMIN2 精品网",
+            shortLabel: "移动 CMIN2",
+            category: .chinaMobilePremium,
+            detail: "中国移动国际新一代 IPv6 精品专网 CMIN2 (AS58807)",
+            isPremium: true,
+            impliedASN: 58807,
+            impliedOrg: "China Mobile CMIN2 (AS58807)"
+        ),
+        BuiltInLineRule(
             id: "cidr-cm-cmi-a",
             matcher: .cidr("223.118.0.0/15"),
             label: "移动国际 CMI",
@@ -169,7 +180,7 @@ enum BuiltInLineRules {
             label: "移动国际 CMI",
             shortLabel: "移动 CMI",
             category: .chinaMobilePremium,
-            detail: "中国移动国际公司海外互联骨干段 (AS58453)",
+            detail: "中国移动国际海外骨干段 (AS58453 / 部分段属 AS58807 CMIN2，在线查得 ASN 后自动细分)",
             isPremium: true,
             impliedASN: 58453,
             impliedOrg: "China Mobile International (AS58453)"
@@ -193,6 +204,26 @@ enum BuiltInLineRules {
             detail: "中国移动省际及城域接入段 (AS9808)",
             impliedASN: 9808,
             impliedOrg: "China Mobile CMNET (AS9808)"
+        ),
+        BuiltInLineRule(
+            id: "cidr-cm-cmnet-v6",
+            matcher: .cidr("2409:8080::/32"),
+            label: "移动 CMNET 骨干",
+            shortLabel: "移动 CMNET",
+            category: .chinaMobileBackbone,
+            detail: "中国移动国内 CMNET IPv6 核心骨干网 (AS9808)",
+            impliedASN: 9808,
+            impliedOrg: "China Mobile CMNET IPv6 (AS9808)"
+        ),
+        BuiltInLineRule(
+            id: "cidr-cm-v6-8000",
+            matcher: .cidr("2409:8000::/20"),
+            label: "移动 IPv6 骨干网",
+            shortLabel: "移动 IPv6",
+            category: .chinaMobileBackbone,
+            detail: "中国移动 IPv6 骨干与城域接入网",
+            impliedASN: 9808,
+            impliedOrg: "China Mobile IPv6"
         ),
         BuiltInLineRule(
             id: "cidr-cm-v6",
@@ -524,12 +555,44 @@ enum BuiltInLineRules {
             detail: "中国移动浙江分公司接入网 (AS56041)"
         ),
         BuiltInLineRule(
+            id: "asn-56042",
+            matcher: .asn(56042),
+            label: "福建移动省网",
+            shortLabel: "福建移动",
+            category: .chinaMobileBackbone,
+            detail: "中国移动福建分公司接入网 (AS56042)"
+        ),
+        BuiltInLineRule(
+            id: "asn-56044",
+            matcher: .asn(56044),
+            label: "湖北移动省网",
+            shortLabel: "湖北移动",
+            category: .chinaMobileBackbone,
+            detail: "中国移动湖北分公司接入网 (AS56044)"
+        ),
+        BuiltInLineRule(
+            id: "asn-56045",
+            matcher: .asn(56045),
+            label: "江西移动省网",
+            shortLabel: "江西移动",
+            category: .chinaMobileBackbone,
+            detail: "中国移动江西分公司接入网 (AS56045)"
+        ),
+        BuiltInLineRule(
             id: "asn-56046",
             matcher: .asn(56046),
             label: "江苏移动省网",
             shortLabel: "江苏移动",
             category: .chinaMobileBackbone,
             detail: "中国移动江苏分公司接入网 (AS56046)"
+        ),
+        BuiltInLineRule(
+            id: "asn-56047",
+            matcher: .asn(56047),
+            label: "山东移动省网",
+            shortLabel: "山东移动",
+            category: .chinaMobileBackbone,
+            detail: "中国移动山东分公司接入网 (AS56047)"
         ),
         BuiltInLineRule(
             id: "asn-56048",

@@ -63,8 +63,26 @@ enum RouteLineAnnotator {
         }
 
         // 3. Built-in high-precision CIDR backbone / IXP rules
+        //    Note: When online BGP lookup provides an authoritative carrier ASN that differs from
+        //    a shared CIDR's impliedASN (e.g., 223.120.0.0/15 shared by AS58453 CMI and AS58807 CMIN2,
+        //    or 2409:8000::/20 shared by AS9808 and provincial AS56045), prefer the authoritative ASN rule.
         for rule in BuiltInLineRules.cidrRules {
             if case .cidr(let prefix) = rule.matcher, CIDRMatcher.matches(ip: ip, cidr: prefix) {
+                if let liveASN = metadata?.asn,
+                   metadata?.source != .localRule,
+                   let impliedASN = rule.impliedASN,
+                   liveASN != impliedASN,
+                   let asnRule = BuiltInLineRules.asnLookup[liveASN] {
+                    return RouteLineTag(
+                        label: asnRule.label,
+                        shortLabel: asnRule.shortLabel,
+                        category: asnRule.category,
+                        detail: asnRule.detail,
+                        matchReason: "命中实时 BGP ASN (AS\(liveASN) · 覆盖共享网段 \(prefix))",
+                        isPremium: asnRule.isPremium
+                    )
+                }
+
                 let asnNote = metadata?.formattedASN ?? rule.impliedASN.map { "AS\($0)" }
                 let reason = asnNote != nil
                     ? "命中骨干网 CIDR \(prefix) · \(asnNote!)"
@@ -173,10 +191,18 @@ enum RouteLineAnnotator {
         return nil
     }
 
-    // MARK: - Cross-Hop Path Refinement (CN2 GIA vs CN2 GT)
+    // MARK: - Cross-Hop Path Refinement (Private/ULA, CN2 GIA vs GT, ICMP Rate-Limit, GeoIP Calibration)
 
-    /// Refines per-hop labels using full-path context (e.g., distinguishing China Telecom CN2 GIA vs CN2 GT).
+    private static let internationalBackboneASNs: Set<Int> = [58807, 58453, 4809, 9929, 10099, 23764]
+
+    /// Refines per-hop labels using full-path context:
+    /// 1. Reclassifies mid-path / high-latency RFC1918 & IPv6 ULA hops as backbone/DC internal interconnects instead of local LAN.
+    /// 2. Distinguishes China Telecom CN2 GIA vs CN2 GT.
+    /// 3. Marks intermediate partial-* hops as ICMP rate-limiting when subsequent hops have 0% loss.
+    /// 4. Applies RTT-physics GeoIP sanity calibration for notoriously mislocated international carrier backbone IPs.
     static func refinePathAnnotations(_ hops: [TraceHop]) -> [TraceHop] {
+        guard !hops.isEmpty else { return hops }
+
         let hasCN2 = hops.contains { hop in
             if let ip = hop.primaryIP, CIDRMatcher.matches(ip: ip, cidr: "59.43.0.0/16") { return true }
             return hop.metadata?.asn == 4809
@@ -186,35 +212,125 @@ enum RouteLineAnnotator {
             return false
         }
 
-        guard hasCN2 else { return hops }
+        let hasChinaOrigin = hops.contains { hop in
+            guard hop.ttl <= 9, let rtt = hop.avgRTTMs, rtt < 55.0 else { return false }
+            if hop.metadata?.countryCode?.uppercased() == "CN" { return true }
+            if hop.metadata?.country?.lowercased() == "china" { return true }
+            switch hop.lineTag.category {
+            case .chinaTelecomBackbone, .chinaTelecomPremium,
+                 .chinaUnicomBackbone, .chinaUnicomPremium,
+                 .chinaMobileBackbone, .chinaMobilePremium, .eduAndGov:
+                return true
+            default:
+                return false
+            }
+        }
 
-        return hops.map { hop in
-            var updated = hop
-            let isCN2Hop = (hop.primaryIP.map { CIDRMatcher.matches(ip: $0, cidr: "59.43.0.0/16") } ?? false)
-                || hop.metadata?.asn == 4809
-            if isCN2Hop {
-                if has163Backbone {
+        let hasUSWestTarget = hops.contains { hop in
+            guard let rtt = hop.avgRTTMs, rtt <= 235.0 else { return false }
+            let loc = [hop.metadata?.region, hop.metadata?.city]
+                .compactMap { $0?.lowercased() }
+                .joined(separator: " ")
+            return loc.contains("california") || loc.contains("los angeles")
+                || loc.contains("san jose") || loc.contains("seattle")
+                || loc.contains("oregon") || loc.contains("fremont")
+        }
+
+        var result = hops
+        var seenPublicHop = false
+
+        for idx in result.indices {
+            var updated = result[idx]
+
+            // Pass 1: Reclassify mid-path / high-latency private or ULA hops
+            if let ip = updated.primaryIP {
+                if CIDRMatcher.isPublicRoutable(ip) {
+                    seenPublicHop = true
+                } else if (CIDRMatcher.isPrivateLAN(ip) || CIDRMatcher.isCarrierGradeNAT(ip))
+                            && (seenPublicHop || (updated.ttl > 3 && (updated.avgRTTMs ?? 0) >= 20.0)) {
                     updated.lineTag = RouteLineTag(
-                        label: "电信 CN2 GT",
-                        shortLabel: "CN2 GT",
-                        category: .chinaTelecomPremium,
-                        detail: "省级出口经 163 (202.97) 后接入 CN2 (59.43) 国际骨干，属半程 CN2 GT 线路",
-                        matchReason: "路径上下文综合判定 (202.97 → 59.43)",
-                        isPremium: true
+                        label: "骨干 / 机房内网互联",
+                        shortLabel: "内网互联",
+                        category: .publicTransit,
+                        detail: "位于公网路径中后段的私有或 IPv6 ULA 地址（如运营商 MPLS 或机房内部互联接口），并非本地局域网",
+                        matchReason: "路径上下文判定 (第 \(updated.ttl) 跳 · 跨公网后内网互联)",
+                        isPremium: false
                     )
-                } else {
-                    updated.lineTag = RouteLineTag(
-                        label: "电信 CN2 GIA",
-                        shortLabel: "CN2 GIA",
-                        category: .chinaTelecomPremium,
-                        detail: "全程直入 59.43 / AS4809 骨干网且未经过 202.97 拥堵出口，属高端 CN2 GIA 精品线路",
-                        matchReason: "路径上下文综合判定 (全程 59.43 / AS4809)",
-                        isPremium: true
-                    )
+                    if updated.metadata != nil {
+                        updated.metadata?.country = "骨干/机房内网"
+                        updated.metadata?.region = nil
+                        updated.metadata?.city = nil
+                        updated.metadata?.isp = "骨干/机房内网互联"
+                    }
                 }
             }
-            return updated
+
+            // Pass 2: CN2 GIA vs CN2 GT refinement
+            if hasCN2 {
+                let isCN2Hop = (updated.primaryIP.map { CIDRMatcher.matches(ip: $0, cidr: "59.43.0.0/16") } ?? false)
+                    || updated.metadata?.asn == 4809
+                if isCN2Hop {
+                    if has163Backbone {
+                        updated.lineTag = RouteLineTag(
+                            label: "电信 CN2 GT",
+                            shortLabel: "CN2 GT",
+                            category: .chinaTelecomPremium,
+                            detail: "省级出口经 163 (202.97) 后接入 CN2 (59.43) 国际骨干，属半程 CN2 GT 线路",
+                            matchReason: "路径上下文综合判定 (202.97 → 59.43)",
+                            isPremium: true
+                        )
+                    } else {
+                        updated.lineTag = RouteLineTag(
+                            label: "电信 CN2 GIA",
+                            shortLabel: "CN2 GIA",
+                            category: .chinaTelecomPremium,
+                            detail: "全程直入 59.43 / AS4809 骨干网且未经过 202.97 拥堵出口，属高端 CN2 GIA 精品线路",
+                            matchReason: "路径上下文综合判定 (全程 59.43 / AS4809)",
+                            isPremium: true
+                        )
+                    }
+                }
+            }
+
+            // Pass 3: Detect intermediate ICMP rate-limiting vs real packet loss
+            if !updated.isDestination && !updated.isAllTimeout && updated.packetLossPercent > 0 {
+                let laterHasZeroLoss = result[(idx + 1)...].contains { later in
+                    !later.isAllTimeout && later.packetLossPercent == 0
+                }
+                updated.isRateLimitedHint = laterHasZeroLoss
+            } else {
+                updated.isRateLimitedHint = false
+            }
+
+            // Pass 4: RTT-physics GeoIP sanity calibration for international carrier backbones
+            if var meta = updated.metadata {
+                meta.calibratedLocation = nil
+                if hasChinaOrigin,
+                   let asn = meta.asn,
+                   internationalBackboneASNs.contains(asn),
+                   let avgRTT = updated.avgRTTMs {
+                    let rawLoc = [meta.country, meta.region, meta.city]
+                        .compactMap { $0?.lowercased() }
+                        .joined(separator: " ")
+                    let isUSEastPlaceholder = rawLoc.contains("washington")
+                        || rawLoc.contains("district of columbia")
+                    let isHKLabel = rawLoc.contains("hong kong") || meta.countryCode?.uppercased() == "HK"
+
+                    if isUSEastPlaceholder && avgRTT >= 105.0 && avgRTT <= 178.0 {
+                        meta.calibratedLocation = hasUSWestTarget
+                            ? "美国西岸 · 跨境骨干 (按延迟校准)"
+                            : "美西 / 太平洋跨境骨干 (按延迟校准)"
+                    } else if isHKLabel && avgRTT >= 125.0 && hasUSWestTarget {
+                        meta.calibratedLocation = "美西跨境骨干 (原库标香港，按延迟校准)"
+                    }
+                }
+                updated.metadata = meta
+            }
+
+            result[idx] = updated
         }
+
+        return result
     }
 
     // MARK: - Whole-Path Route Summary
@@ -222,17 +338,40 @@ enum RouteLineAnnotator {
     static func summarizePath(hops: [TraceHop], destinationReached: Bool) -> RoutePathSummary {
         guard !hops.isEmpty else { return .empty }
 
+        let hiddenHopCount = hops.filter(\.isAllTimeout).count
         let respondedHops = hops.filter { !$0.isAllTimeout }
         let finalHop = hops.last(where: { $0.isDestination }) ?? respondedHops.last
         let finalRTT = finalHop?.avgRTTMs
-        let avgLoss = hops.isEmpty ? 0 : hops.map(\.packetLossPercent).reduce(0, +) / Double(hops.count)
+        let destLoss = destinationReached ? finalHop?.packetLossPercent : nil
 
-        // Build deduplicated ordered carrier chain (excluding timeout noise)
+        // Real forwarding loss: exclude silent/no-ping (* * *) routers and intermediate ICMP rate-limited hops
+        let lossCandidates = respondedHops.filter { $0.isRateLimitedHint != true }
+        let avgLoss: Double
+        if let destLoss, destinationReached, destLoss == 0 {
+            avgLoss = 0
+        } else if !lossCandidates.isEmpty {
+            avgLoss = lossCandidates.map(\.packetLossPercent).reduce(0, +) / Double(lossCandidates.count)
+        } else if !respondedHops.isEmpty {
+            avgLoss = respondedHops.map(\.packetLossPercent).reduce(0, +) / Double(respondedHops.count)
+        } else {
+            avgLoss = 100
+        }
+
+        // Build deduplicated ordered carrier chain (excluding timeout noise and mid-path internal interconnects)
         var chain: [String] = []
         for hop in respondedHops {
             let token = hop.lineTag.shortLabel
+            if token == "内网互联" { continue }
             if chain.last != token {
                 chain.append(token)
+            }
+        }
+        if chain.isEmpty {
+            for hop in respondedHops {
+                let token = hop.lineTag.shortLabel
+                if chain.last != token {
+                    chain.append(token)
+                }
             }
         }
 
@@ -293,6 +432,41 @@ enum RouteLineAnnotator {
             tier = .incomplete
         }
 
+        // Build actionable diagnostic notes
+        var diagnostics: [String] = []
+
+        // 1. Terminal handoff latency jump detection (e.g., CMIN2 150ms -> LA DC 205ms)
+        if destinationReached, let endHop = finalHop, let endRTT = finalRTT {
+            let preTerminal = respondedHops.last { hop in
+                hop.ttl < endHop.ttl
+                    && (endHop.ttl - hop.ttl) <= 5
+                    && (hop.lineTag.isPremium || hop.lineTag.category == .internationalTier1 || hop.lineTag.category == .ixp)
+                    && hop.avgRTTMs != nil
+            }
+            if let baseRTT = preTerminal?.avgRTTMs {
+                let jump = endRTT - baseRTT
+                if jump >= 35.0 {
+                    diagnostics.append(
+                        String(format: "末端交接延迟突增 (+%.1f ms)，疑似回程路由偏移或跨城中转", jump)
+                    )
+                }
+            }
+        }
+
+        // 2. Real destination packet loss vs silent/rate-limited intermediate hops
+        let rateLimitedCount = respondedHops.filter { $0.isRateLimitedHint == true }.count
+        if let dLoss = destLoss, dLoss > 0 {
+            diagnostics.append(String(format: "终点实测丢包 %.0f%%，目标链路存在真实丢包或拥堵", dLoss))
+        } else if destinationReached {
+            if hiddenHopCount > 0 && rateLimitedCount > 0 {
+                diagnostics.append("终点 0% 丢包；沿途 \(hiddenHopCount) 个禁 Ping 跳与 \(rateLimitedCount) 个 ICMP 限速跳不影响实际转发")
+            } else if hiddenHopCount > 0 {
+                diagnostics.append("终点 0% 丢包；沿途 \(hiddenHopCount) 个禁 Ping 隐藏跳不计入真实丢包")
+            } else if rateLimitedCount > 0 {
+                diagnostics.append("终点 0% 丢包；中间跳偶发 * 为路由器 ICMP 限速，非真实丢包")
+            }
+        }
+
         return RoutePathSummary(
             headline: headline,
             subtitle: subtitle,
@@ -302,7 +476,10 @@ enum RouteLineAnnotator {
             respondedHops: respondedHops.count,
             destinationReached: destinationReached,
             finalRTTMs: finalRTT,
-            averageLossPercent: avgLoss
+            averageLossPercent: avgLoss,
+            destinationLossPercent: destLoss,
+            hiddenHopCount: hiddenHopCount,
+            diagnosticNotes: diagnostics
         )
     }
 

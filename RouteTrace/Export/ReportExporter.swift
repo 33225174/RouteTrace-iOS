@@ -33,22 +33,30 @@ enum ReportExporter {
             lines.append("经过链路: \(record.summary.carrierChain.joined(separator: " → "))")
         }
         let finalRTTText = record.summary.finalRTTMs.map { String(format: "%.1f ms", $0) } ?? "未到达"
-        lines.append(String(format: "总计跳数: %d 跳 (有效 %d 跳) | 终点延迟: %@ | 平均丢包: %.0f%%",
-                            record.summary.totalHops,
-                            record.summary.respondedHops,
-                            finalRTTText,
-                            record.summary.averageLossPercent))
+        let destLossText = record.summary.destinationReached
+            ? String(format: "%.0f%%", record.summary.effectiveLossPercent)
+            : "未到达"
+        let hiddenNote = record.summary.hiddenHopCount > 0 ? " (含 \(record.summary.hiddenHopCount) 个禁 Ping 跳)" : ""
+        lines.append("总计跳数: \(record.summary.totalHops) 跳 (有效 \(record.summary.respondedHops) 跳)\(hiddenNote) | 终点延迟: \(finalRTTText) | 终点丢包: \(destLossText)")
+        for note in record.summary.diagnosticNotes {
+            lines.append("链路诊断: \(note)")
+        }
         lines.append("------------------------------------------------------------------")
 
+        let ipColWidth = max(16, record.hops.compactMap { $0.primaryIP?.count }.max() ?? 16)
         for hop in record.hops {
             let ttlStr = String(format: "%2d", hop.ttl)
-            let ipStr = (hop.primaryIP ?? "*").padding(toLength: 16, withPad: " ", startingAt: 0)
+            let rawIP = hop.primaryIP ?? "*"
+            let ipStr = rawIP.count >= ipColWidth
+                ? rawIP
+                : rawIP + String(repeating: " ", count: ipColWidth - rawIP.count)
             let tagStr = "[\(hop.lineTag.label)]"
             let rttStr = hop.probes.map(\.formattedRTT).joined(separator: " / ")
             let asnStr = hop.metadata?.formattedASN ?? "-"
             let locStr = hop.formattedLocation
             let destMark = hop.isDestination ? " ★终点" : ""
-            lines.append("\(ttlStr)  \(ipStr)  \(tagStr)  (\(asnStr))  \(locStr)  | \(rttStr)\(destMark)")
+            let rateMark = (hop.isRateLimitedHint == true) ? " (ICMP限速)" : ""
+            lines.append("\(ttlStr)  \(ipStr)  \(tagStr)  (\(asnStr))  \(locStr)  | \(rttStr)\(rateMark)\(destMark)")
             if let rdns = hop.metadata?.rdns, !rdns.isEmpty {
                 lines.append("    ↳ rDNS: \(rdns)")
             }
@@ -67,11 +75,19 @@ enum ReportExporter {
         lines.append("- **目标主机**: `\(record.targetInput)` (`\(record.resolvedIP)` · \(record.ipFamily))")
         lines.append("- **测试时间**: \(dateFormatter.string(from: record.createdAt))")
         lines.append("- **线路判定**: **\(record.summary.headline)**（\(record.summary.qualityTier.badgeText)）")
+        let destLossText = record.summary.destinationReached
+            ? String(format: "%.0f%%", record.summary.effectiveLossPercent)
+            : "未到达"
+        let finalRTTText = record.summary.finalRTTMs.map { String(format: "%.1f ms", $0) } ?? "未到达"
+        lines.append("- **终点指标**: 延迟 `\(finalRTTText)` · 终点丢包 `\(destLossText)`（有效 \(record.summary.respondedHops)/\(record.summary.totalHops) 跳）")
         if !record.summary.carrierChain.isEmpty {
             lines.append("- **链路拓扑**: \(record.summary.carrierChain.joined(separator: " → "))")
         }
+        if !record.summary.diagnosticNotes.isEmpty {
+            lines.append("- **链路诊断**: \(record.summary.diagnosticNotes.joined(separator: "；"))")
+        }
         lines.append("")
-        lines.append("| 跳数 | IP 地址 | 线路标注 | ASN | 归属地 | 平均延迟 | 丢包率 | rDNS |")
+        lines.append("| 跳数 | IP 地址 | 线路标注 | ASN | 归属地 | 平均延迟 | 丢包/状态 | rDNS |")
         lines.append("|---:|---|---|---|---|---:|---:|---|")
 
         for hop in record.hops {
@@ -80,7 +96,14 @@ enum ReportExporter {
             let asn = hop.metadata?.formattedASN ?? "-"
             let loc = hop.formattedLocation
             let avg = hop.formattedAvgRTT
-            let loss = String(format: "%.0f%%", hop.packetLossPercent)
+            let loss: String
+            if hop.isAllTimeout {
+                loss = "禁Ping"
+            } else if hop.isRateLimitedHint == true {
+                loss = String(format: "限速 %.0f%%", hop.packetLossPercent)
+            } else {
+                loss = String(format: "%.0f%%", hop.packetLossPercent)
+            }
             let rdns = hop.metadata?.rdns ?? "-"
             lines.append("| \(hop.ttl) | `\(ip)` | **\(tag)** | \(asn) | \(loc) | \(avg) | \(loss) | `\(rdns)` |")
         }
@@ -150,6 +173,8 @@ struct PrintableTraceCardView: View {
                     Text("\(record.targetInput)  (\(record.resolvedIP))")
                         .font(.system(.subheadline, design: .monospaced))
                         .foregroundColor(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
                 Spacer()
                 Text(formattedDate)
@@ -174,6 +199,11 @@ struct PrintableTraceCardView: View {
                 if !record.summary.carrierChain.isEmpty {
                     Text(record.summary.carrierChain.joined(separator: " → "))
                         .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                if let firstNote = record.summary.diagnosticNotes.first {
+                    Text(firstNote)
+                        .font(.caption2)
                         .foregroundColor(.secondary)
                 }
             }
@@ -203,6 +233,7 @@ struct PrintableTraceCardView: View {
                             Text(hop.primaryIP ?? "* * *")
                                 .font(.system(.caption, design: .monospaced).weight(.medium))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.72)
                             Text(hop.formattedLocation + (hop.metadata?.formattedASN.map { " · \($0)" } ?? ""))
                                 .font(.system(size: 10))
                                 .foregroundColor(.secondary)
@@ -221,7 +252,7 @@ struct PrintableTraceCardView: View {
             }
         }
         .padding(18)
-        .frame(width: 440)
+        .frame(width: 460)
         .background(Color(uiColor: .systemBackground))
     }
 }
