@@ -1,0 +1,44 @@
+name: RouteTrace
+options:
+  bundleIdPrefix: com.routetrace
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  RouteTrace:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: RouteTrace
+        excludes:
+          - Resources/Info.plist
+    info:
+      path: RouteTrace/Resources/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.routetrace.ios
+        INFOPLIST_FILE: RouteTrace/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        DEVELOPMENT_ASSET_PATHS: ""
+  RouteTraceTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: RouteTraceTests
+    dependencies:
+      - target: RouteTrace
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.routetrace.ios.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/RouteTrace.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RouteTrace"
+        BUNDLE_LOADER: "$(TEST_HOST)"

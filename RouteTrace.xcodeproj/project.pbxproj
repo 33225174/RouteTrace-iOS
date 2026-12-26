@@ -1,0 +1,508 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		08BAC25187F55776BEADB7C4 /* RouteTraceApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95AC4FD3DEEF13FB3B379FEF /* RouteTraceApp.swift */; };
+		3A124817B054408657DF1401 /* TraceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64F035FA34280416D03ECBB5 /* TraceModels.swift */; };
+		D9A634CA35F6FFBB653F5F39 /* CIDRMatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0EE71A4C6B9DD9DFDA5799 /* CIDRMatcher.swift */; };
+		5E03EA432C024FBE9A09E04D /* ICMPPacketCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8551A25458F631E1BEF2EF24 /* ICMPPacketCodec.swift */; };
+		7A19B2D129520BB23465B763 /* DNSResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = D42F2DAB7BC6CB0C8400E1AE /* DNSResolver.swift */; };
+		1559A1A6F413DF2BC09D3204 /* ICMPTracerouteEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7F1AA3A285802F4691649E /* ICMPTracerouteEngine.swift */; };
+		0708BB3B3003EAECCB7A63C1 /* BuiltInLineRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AF11E11BD42B4CFAF6B5E3C /* BuiltInLineRules.swift */; };
+		A5A43063BA993799BA886C61 /* RouteLineAnnotator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE50049FB0E0B4426D5C5DA /* RouteLineAnnotator.swift */; };
+		42124ADA64E460C1CFAB0EB3 /* IPMetadataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C9159889D0B295D41ACA809 /* IPMetadataService.swift */; };
+		ACC10399747900444631A9BF /* TraceHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 845FD64FFFCC3143234A9241 /* TraceHistoryStore.swift */; };
+		4951E9A11B4D123276494AF8 /* CustomRuleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE38E0E812670A6E0AB7950C /* CustomRuleStore.swift */; };
+		7D1B44CF4319FA58D4A9DFE9 /* ReportExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1083D4BF09E13E3964EDA63D /* ReportExporter.swift */; };
+		4473671C37A55D583935B920 /* TracerouteViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02749D47D9D113A351C4CFE4 /* TracerouteViewModel.swift */; };
+		5F7270B8F5A4FD143AEA4C69 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 651A3F322A21401A40E811BF /* ContentView.swift */; };
+		82CB9BF7830351F5A21CE6FC /* HopComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D7C3F40CDB9CA39D24AECF7 /* HopComponents.swift */; };
+		99D36F5BF94B6FAA285DD102 /* TraceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03C482FAF7BCCE7B16C29689 /* TraceView.swift */; };
+		442D306A3172355DF843E13E /* ExportReportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 683C65E63623F5C68BB75E59 /* ExportReportSheet.swift */; };
+		2F49B689D7CDFC92D0D838C6 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A85EC734EAE48C633FB3A5A /* HistoryView.swift */; };
+		9A8F4B2D9D206BCD729635DE /* LineRulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C24077BF51EE5DB83572B9 /* LineRulesView.swift */; };
+		D22EB4B4EE6F22663A5B59AB /* RouteTraceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F68A11D01F9CFFEFE7CB8A41 /* RouteTraceTests.swift */; };
+		2A31FDEFB61D15D061023872 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CBD3573579FBA164D5E07DD9 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		64B92D2383A31315672EF15A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 002DD6A986DC00858249D9F3;
+			remoteInfo = RouteTrace;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		95AC4FD3DEEF13FB3B379FEF /* RouteTraceApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteTraceApp.swift; sourceTree = "<group>"; };
+		64F035FA34280416D03ECBB5 /* TraceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TraceModels.swift; sourceTree = "<group>"; };
+		DC0EE71A4C6B9DD9DFDA5799 /* CIDRMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CIDRMatcher.swift; sourceTree = "<group>"; };
+		8551A25458F631E1BEF2EF24 /* ICMPPacketCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICMPPacketCodec.swift; sourceTree = "<group>"; };
+		D42F2DAB7BC6CB0C8400E1AE /* DNSResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DNSResolver.swift; sourceTree = "<group>"; };
+		8C7F1AA3A285802F4691649E /* ICMPTracerouteEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICMPTracerouteEngine.swift; sourceTree = "<group>"; };
+		7AF11E11BD42B4CFAF6B5E3C /* BuiltInLineRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuiltInLineRules.swift; sourceTree = "<group>"; };
+		3AE50049FB0E0B4426D5C5DA /* RouteLineAnnotator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteLineAnnotator.swift; sourceTree = "<group>"; };
+		7C9159889D0B295D41ACA809 /* IPMetadataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPMetadataService.swift; sourceTree = "<group>"; };
+		845FD64FFFCC3143234A9241 /* TraceHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TraceHistoryStore.swift; sourceTree = "<group>"; };
+		EE38E0E812670A6E0AB7950C /* CustomRuleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomRuleStore.swift; sourceTree = "<group>"; };
+		1083D4BF09E13E3964EDA63D /* ReportExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportExporter.swift; sourceTree = "<group>"; };
+		02749D47D9D113A351C4CFE4 /* TracerouteViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TracerouteViewModel.swift; sourceTree = "<group>"; };
+		651A3F322A21401A40E811BF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		3D7C3F40CDB9CA39D24AECF7 /* HopComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HopComponents.swift; sourceTree = "<group>"; };
+		03C482FAF7BCCE7B16C29689 /* TraceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TraceView.swift; sourceTree = "<group>"; };
+		683C65E63623F5C68BB75E59 /* ExportReportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportReportSheet.swift; sourceTree = "<group>"; };
+		1A85EC734EAE48C633FB3A5A /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		C1C24077BF51EE5DB83572B9 /* LineRulesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineRulesView.swift; sourceTree = "<group>"; };
+		F68A11D01F9CFFEFE7CB8A41 /* RouteTraceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteTraceTests.swift; sourceTree = "<group>"; };
+		73AB7E69F69704028D664F8F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CBD3573579FBA164D5E07DD9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		59961B0AC687198EBDC9CDDC /* RouteTrace.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RouteTrace.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B00F6D73A538B2F08CFAE49D /* RouteTraceTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RouteTraceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		3ED365C1C448F90EA15A76A7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		79EEFF1FCC92EA9F41C9AFA0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		22EA56DD29576E62BCCCA1AA = {
+			isa = PBXGroup;
+			children = (
+				ED705F87949708372768CDE6 /* RouteTrace */,
+				84DE773C800518390590CDB8 /* RouteTraceTests */,
+				A511EC6FC8BCAFC6B21CD81D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A511EC6FC8BCAFC6B21CD81D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				59961B0AC687198EBDC9CDDC /* RouteTrace.app */,
+				B00F6D73A538B2F08CFAE49D /* RouteTraceTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		ED705F87949708372768CDE6 /* RouteTrace */ = {
+			isa = PBXGroup;
+			children = (
+				BBE7F284CB7EC148EA33D0F8 /* App */,
+				CB1BFB3CD129F8D75A9D935B /* Models */,
+				BE9C65F635900E26F8C6EDA6 /* Engine */,
+				A542AC6EA3012911B2EA8E45 /* Annotation */,
+				19DD8F3E6C60D4AFF022E50F /* Storage */,
+				34998F6C3FF7D29A1450482B /* Export */,
+				8924AC4A8834E310AC92623B /* ViewModels */,
+				A29BB16B81E5A8D4F63D5390 /* Views */,
+				E5E98B546EE9848A91FF7C1F /* Resources */,
+			);
+			path = RouteTrace;
+			sourceTree = "<group>";
+		};
+		E5E98B546EE9848A91FF7C1F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				73AB7E69F69704028D664F8F /* Info.plist */,
+				CBD3573579FBA164D5E07DD9 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		84DE773C800518390590CDB8 /* RouteTraceTests */ = {
+			isa = PBXGroup;
+			children = (
+				F68A11D01F9CFFEFE7CB8A41 /* RouteTraceTests.swift */,
+			);
+			path = RouteTraceTests;
+			sourceTree = "<group>";
+		};
+		BBE7F284CB7EC148EA33D0F8 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				95AC4FD3DEEF13FB3B379FEF /* RouteTraceApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		CB1BFB3CD129F8D75A9D935B /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				64F035FA34280416D03ECBB5 /* TraceModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		BE9C65F635900E26F8C6EDA6 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				DC0EE71A4C6B9DD9DFDA5799 /* CIDRMatcher.swift */,
+				8551A25458F631E1BEF2EF24 /* ICMPPacketCodec.swift */,
+				D42F2DAB7BC6CB0C8400E1AE /* DNSResolver.swift */,
+				8C7F1AA3A285802F4691649E /* ICMPTracerouteEngine.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		A542AC6EA3012911B2EA8E45 /* Annotation */ = {
+			isa = PBXGroup;
+			children = (
+				7AF11E11BD42B4CFAF6B5E3C /* BuiltInLineRules.swift */,
+				3AE50049FB0E0B4426D5C5DA /* RouteLineAnnotator.swift */,
+				7C9159889D0B295D41ACA809 /* IPMetadataService.swift */,
+			);
+			path = Annotation;
+			sourceTree = "<group>";
+		};
+		19DD8F3E6C60D4AFF022E50F /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				845FD64FFFCC3143234A9241 /* TraceHistoryStore.swift */,
+				EE38E0E812670A6E0AB7950C /* CustomRuleStore.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+		34998F6C3FF7D29A1450482B /* Export */ = {
+			isa = PBXGroup;
+			children = (
+				1083D4BF09E13E3964EDA63D /* ReportExporter.swift */,
+			);
+			path = Export;
+			sourceTree = "<group>";
+		};
+		8924AC4A8834E310AC92623B /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				02749D47D9D113A351C4CFE4 /* TracerouteViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		A29BB16B81E5A8D4F63D5390 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				651A3F322A21401A40E811BF /* ContentView.swift */,
+				3D7C3F40CDB9CA39D24AECF7 /* HopComponents.swift */,
+				03C482FAF7BCCE7B16C29689 /* TraceView.swift */,
+				683C65E63623F5C68BB75E59 /* ExportReportSheet.swift */,
+				1A85EC734EAE48C633FB3A5A /* HistoryView.swift */,
+				C1C24077BF51EE5DB83572B9 /* LineRulesView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		002DD6A986DC00858249D9F3 /* RouteTrace */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9054E81F927AE55CFD3CCE3F /* Build configuration list for PBXNativeTarget "RouteTrace" */;
+			buildPhases = (
+				BFF3D44AAF6E7DB1D3C8B0E4 /* Sources */,
+				3ED365C1C448F90EA15A76A7 /* Frameworks */,
+				97E975F0AB8A3CF6649C16EC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RouteTrace;
+			productName = RouteTrace;
+			productReference = 59961B0AC687198EBDC9CDDC /* RouteTrace.app */;
+			productType = "com.apple.product-type.application";
+		};
+		24CC94677FB025F7E151B0DC /* RouteTraceTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C1D40F331CB5DCBC2CACE03D /* Build configuration list for PBXNativeTarget "RouteTraceTests" */;
+			buildPhases = (
+				007054A6929B6281BD19871B /* Sources */,
+				79EEFF1FCC92EA9F41C9AFA0 /* Frameworks */,
+				1358F3E9FBE468BAC3679E45 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AEE236EBFA00F385842AAB39 /* PBXTargetDependency */,
+			);
+			name = RouteTraceTests;
+			productName = RouteTraceTests;
+			productReference = B00F6D73A538B2F08CFAE49D /* RouteTraceTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					002DD6A986DC00858249D9F3 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					24CC94677FB025F7E151B0DC = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = 002DD6A986DC00858249D9F3;
+					};
+				};
+			};
+			buildConfigurationList = 2E29A72255823F1771826D29 /* Build configuration list for PBXProject "RouteTrace" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				en,
+				Base,
+			);
+			mainGroup = 22EA56DD29576E62BCCCA1AA;
+			productRefGroup = A511EC6FC8BCAFC6B21CD81D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				002DD6A986DC00858249D9F3 /* RouteTrace */,
+				24CC94677FB025F7E151B0DC /* RouteTraceTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		97E975F0AB8A3CF6649C16EC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2A31FDEFB61D15D061023872 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1358F3E9FBE468BAC3679E45 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BFF3D44AAF6E7DB1D3C8B0E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				08BAC25187F55776BEADB7C4 /* RouteTraceApp.swift in Sources */,
+				3A124817B054408657DF1401 /* TraceModels.swift in Sources */,
+				D9A634CA35F6FFBB653F5F39 /* CIDRMatcher.swift in Sources */,
+				5E03EA432C024FBE9A09E04D /* ICMPPacketCodec.swift in Sources */,
+				7A19B2D129520BB23465B763 /* DNSResolver.swift in Sources */,
+				1559A1A6F413DF2BC09D3204 /* ICMPTracerouteEngine.swift in Sources */,
+				0708BB3B3003EAECCB7A63C1 /* BuiltInLineRules.swift in Sources */,
+				A5A43063BA993799BA886C61 /* RouteLineAnnotator.swift in Sources */,
+				42124ADA64E460C1CFAB0EB3 /* IPMetadataService.swift in Sources */,
+				ACC10399747900444631A9BF /* TraceHistoryStore.swift in Sources */,
+				4951E9A11B4D123276494AF8 /* CustomRuleStore.swift in Sources */,
+				7D1B44CF4319FA58D4A9DFE9 /* ReportExporter.swift in Sources */,
+				4473671C37A55D583935B920 /* TracerouteViewModel.swift in Sources */,
+				5F7270B8F5A4FD143AEA4C69 /* ContentView.swift in Sources */,
+				82CB9BF7830351F5A21CE6FC /* HopComponents.swift in Sources */,
+				99D36F5BF94B6FAA285DD102 /* TraceView.swift in Sources */,
+				442D306A3172355DF843E13E /* ExportReportSheet.swift in Sources */,
+				2F49B689D7CDFC92D0D838C6 /* HistoryView.swift in Sources */,
+				9A8F4B2D9D206BCD729635DE /* LineRulesView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		007054A6929B6281BD19871B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D22EB4B4EE6F22663A5B59AB /* RouteTraceTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AEE236EBFA00F385842AAB39 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 002DD6A986DC00858249D9F3 /* RouteTrace */;
+			targetProxy = 64B92D2383A31315672EF15A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		E52A5E2D97649537258E7387 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		7C43C936B4A3618EA94DDD27 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		02291DD90C0E5E5F2F2C5531 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RouteTrace/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.routetrace.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		24D746F5DCB1B8593C7DB20A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = RouteTrace/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.routetrace.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		CDB615A2C0548DDB8E70E1D1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.routetrace.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RouteTrace.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RouteTrace";
+			};
+			name = Debug;
+		};
+		4DDCA4E9B43911AE72834064 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.routetrace.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RouteTrace.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RouteTrace";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2E29A72255823F1771826D29 /* Build configuration list for PBXProject "RouteTrace" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E52A5E2D97649537258E7387 /* Debug */,
+				7C43C936B4A3618EA94DDD27 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9054E81F927AE55CFD3CCE3F /* Build configuration list for PBXNativeTarget "RouteTrace" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02291DD90C0E5E5F2F2C5531 /* Debug */,
+				24D746F5DCB1B8593C7DB20A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C1D40F331CB5DCBC2CACE03D /* Build configuration list for PBXNativeTarget "RouteTraceTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CDB615A2C0548DDB8E70E1D1 /* Debug */,
+				4DDCA4E9B43911AE72834064 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+}
