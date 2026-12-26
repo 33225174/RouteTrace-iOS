@@ -191,6 +191,7 @@ struct IPMetadata: Codable, Equatable, Sendable {
     var rdns: String?
     var source: MetadataSource
     var fetchedAt: Date
+    var calibratedLocation: String? = nil
 
     var formattedASN: String? {
         guard let asn, asn > 0 else { return nil }
@@ -198,6 +199,9 @@ struct IPMetadata: Codable, Equatable, Sendable {
     }
 
     var formattedLocation: String {
+        if let cal = calibratedLocation?.trimmingCharacters(in: .whitespacesAndNewlines), !cal.isEmpty {
+            return cal
+        }
         let parts = [country, region, city]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
@@ -222,6 +226,7 @@ struct TraceHop: Identifiable, Codable, Equatable, Sendable {
     var lineTag: RouteLineTag
     var isDestination: Bool
     var isEnriching: Bool
+    var isRateLimitedHint: Bool? = nil
 
     var id: Int { ttl }
 
@@ -270,6 +275,9 @@ struct TraceHop: Identifiable, Codable, Equatable, Sendable {
         if let loc = metadata?.formattedLocation, !loc.isEmpty {
             return loc
         }
+        if lineTag.shortLabel == "内网互联" {
+            return "骨干 / 机房内网"
+        }
         if lineTag.category == .privateNetwork {
             return "本地内网"
         }
@@ -317,6 +325,67 @@ struct RoutePathSummary: Codable, Equatable, Sendable {
     let destinationReached: Bool
     let finalRTTMs: Double?
     let averageLossPercent: Double
+    let destinationLossPercent: Double?
+    let hiddenHopCount: Int
+    let diagnosticNotes: [String]
+
+    /// Primary loss metric: actual destination packet loss when reached, otherwise responded-hop loss.
+    var effectiveLossPercent: Double {
+        if destinationReached, let destLoss = destinationLossPercent {
+            return destLoss
+        }
+        return averageLossPercent
+    }
+
+    init(
+        headline: String,
+        subtitle: String,
+        carrierChain: [String],
+        qualityTier: RouteQualityTier,
+        totalHops: Int,
+        respondedHops: Int,
+        destinationReached: Bool,
+        finalRTTMs: Double?,
+        averageLossPercent: Double,
+        destinationLossPercent: Double? = nil,
+        hiddenHopCount: Int = 0,
+        diagnosticNotes: [String] = []
+    ) {
+        self.headline = headline
+        self.subtitle = subtitle
+        self.carrierChain = carrierChain
+        self.qualityTier = qualityTier
+        self.totalHops = totalHops
+        self.respondedHops = respondedHops
+        self.destinationReached = destinationReached
+        self.finalRTTMs = finalRTTMs
+        self.averageLossPercent = averageLossPercent
+        self.destinationLossPercent = destinationLossPercent
+        self.hiddenHopCount = hiddenHopCount
+        self.diagnosticNotes = diagnosticNotes
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case headline, subtitle, carrierChain, qualityTier
+        case totalHops, respondedHops, destinationReached, finalRTTMs, averageLossPercent
+        case destinationLossPercent, hiddenHopCount, diagnosticNotes
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        headline = try c.decode(String.self, forKey: .headline)
+        subtitle = try c.decode(String.self, forKey: .subtitle)
+        carrierChain = try c.decode([String].self, forKey: .carrierChain)
+        qualityTier = try c.decode(RouteQualityTier.self, forKey: .qualityTier)
+        totalHops = try c.decode(Int.self, forKey: .totalHops)
+        respondedHops = try c.decode(Int.self, forKey: .respondedHops)
+        destinationReached = try c.decode(Bool.self, forKey: .destinationReached)
+        finalRTTMs = try c.decodeIfPresent(Double.self, forKey: .finalRTTMs)
+        averageLossPercent = try c.decode(Double.self, forKey: .averageLossPercent)
+        destinationLossPercent = try c.decodeIfPresent(Double.self, forKey: .destinationLossPercent)
+        hiddenHopCount = try c.decodeIfPresent(Int.self, forKey: .hiddenHopCount) ?? 0
+        diagnosticNotes = try c.decodeIfPresent([String].self, forKey: .diagnosticNotes) ?? []
+    }
 
     static let empty = RoutePathSummary(
         headline: "等待开始路由跟踪",
@@ -327,7 +396,10 @@ struct RoutePathSummary: Codable, Equatable, Sendable {
         respondedHops: 0,
         destinationReached: false,
         finalRTTMs: nil,
-        averageLossPercent: 0
+        averageLossPercent: 0,
+        destinationLossPercent: nil,
+        hiddenHopCount: 0,
+        diagnosticNotes: []
     )
 }
 

@@ -87,13 +87,37 @@ struct RouteSummaryCardView: View {
                 )
                 Spacer()
                 metricItem(
-                    title: "平均丢包",
-                    value: String(format: "%.0f%%", summary.averageLossPercent)
+                    title: "终点丢包",
+                    value: summary.destinationReached
+                        ? String(format: "%.0f%%", summary.effectiveLossPercent)
+                        : (isTracing ? "探测中" : "未到达"),
+                    valueColor: summary.destinationReached
+                        ? (summary.effectiveLossPercent == 0 ? .green : .orange)
+                        : .secondary
                 )
                 if let resolvedTarget {
                     Spacer()
                     metricItem(title: "协议", value: "ICMP\(resolvedTarget.isIPv6 ? "v6" : "v4")")
                 }
+            }
+
+            if !summary.diagnosticNotes.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(summary.diagnosticNotes, id: \.self) { note in
+                        let isWarning = note.contains("突增") || note.contains("真实丢包")
+                        HStack(alignment: .top, spacing: 5) {
+                            Image(systemName: isWarning ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                                .font(.system(size: 10))
+                                .foregroundColor(isWarning ? .orange : .green)
+                                .padding(.top, 2)
+                            Text(note)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .padding(.top, 2)
             }
         }
         .padding(14)
@@ -105,14 +129,14 @@ struct RouteSummaryCardView: View {
         )
     }
 
-    private func metricItem(title: String, value: String) -> some View {
+    private func metricItem(title: String, value: String, valueColor: Color = .primary) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.caption2)
                 .foregroundColor(.secondary)
             Text(value)
                 .font(.system(.caption, design: .monospaced).bold())
-                .foregroundColor(.primary)
+                .foregroundColor(valueColor)
         }
     }
 }
@@ -199,6 +223,7 @@ struct HopRowView: View {
                         .font(.system(.subheadline, design: .monospaced).weight(.medium))
                         .foregroundColor(hop.isAllTimeout ? .secondary : .primary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.75)
 
                     if let asnText = hop.metadata?.formattedASN {
                         Text(asnText)
@@ -233,9 +258,15 @@ struct HopRowView: View {
 
                     if hop.packetLossPercent > 0 && !hop.isAllTimeout {
                         Spacer(minLength: 4)
-                        Text(String(format: "丢包 %.0f%%", hop.packetLossPercent))
-                            .font(.caption2.bold())
-                            .foregroundColor(.orange)
+                        if hop.isRateLimitedHint == true {
+                            Text(String(format: "限速 %.0f%%", hop.packetLossPercent))
+                                .font(.caption2.weight(.medium))
+                                .foregroundColor(.secondary)
+                        } else {
+                            Text(String(format: "丢包 %.0f%%", hop.packetLossPercent))
+                                .font(.caption2.bold())
+                                .foregroundColor(.orange)
+                        }
                     }
                 }
 
@@ -336,7 +367,14 @@ struct HopDetailSheet: View {
                 }
 
                 Section("探测延迟统计") {
-                    LabeledContent("丢包率", value: String(format: "%.0f%%", hop.packetLossPercent))
+                    LabeledContent(
+                        "丢包率",
+                        value: hop.isAllTimeout
+                            ? "100% (禁 Ping / 无响应)"
+                            : (hop.isRateLimitedHint == true
+                                ? String(format: "%.0f%% (ICMP 限速，非真实丢包)", hop.packetLossPercent)
+                                : String(format: "%.0f%%", hop.packetLossPercent))
+                    )
                     LabeledContent("最小延迟", value: hop.minRTTMs.map { String(format: "%.2f ms", $0) } ?? "-")
                     LabeledContent("平均延迟", value: hop.avgRTTMs.map { String(format: "%.2f ms", $0) } ?? "-")
                     LabeledContent("最大延迟", value: hop.maxRTTMs.map { String(format: "%.2f ms", $0) } ?? "-")

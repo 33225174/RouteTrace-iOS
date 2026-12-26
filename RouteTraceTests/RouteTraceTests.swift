@@ -163,6 +163,240 @@ final class RouteTraceTests: XCTestCase {
         XCTAssertTrue(md.contains("电信 CN2 GIA"))
     }
 
+    func testAS58807OverridesSharedCMICIDRAndMatchesIPv6CMIN2() {
+        let liveCMIN2Meta = IPMetadata(
+            ip: "223.120.161.6",
+            asn: 58807,
+            asOrg: "China Mobile International Limited",
+            isp: "China Mobile",
+            country: "United States",
+            countryCode: "US",
+            region: "District of Columbia",
+            city: "Washington",
+            rdns: nil,
+            source: .ipWhoIs,
+            fetchedAt: Date()
+        )
+        let tagLive = RouteLineAnnotator.annotateHop(ip: "223.120.161.6", metadata: liveCMIN2Meta)
+        XCTAssertEqual(tagLive.shortLabel, "移动 CMIN2")
+        XCTAssertTrue(tagLive.isPremium)
+
+        let offlineTag = RouteLineAnnotator.annotateHop(ip: "223.120.161.6", metadata: nil)
+        XCTAssertEqual(offlineTag.shortLabel, "移动 CMI")
+
+        let v6Tag = RouteLineAnnotator.annotateHop(ip: "2402:4f00:f002:2::1", metadata: nil)
+        XCTAssertEqual(v6Tag.shortLabel, "移动 CMIN2")
+    }
+
+    func testMidPathULANotLabeledAsLocalLANAndFullIPv6ExportNotTruncated() {
+        let publicOrigin = makeHop(ttl: 1, ip: "2409:8a00:1234:5::1", rtt: 2.1)
+        let hiddenHop = TraceHop(
+            ttl: 4,
+            probes: [
+                ProbeResult(index: 0, responderIP: nil, rttMs: nil, status: .timeout),
+                ProbeResult(index: 1, responderIP: nil, rttMs: nil, status: .timeout),
+                ProbeResult(index: 2, responderIP: nil, rttMs: nil, status: .timeout)
+            ],
+            primaryIP: nil,
+            alternateIPs: [],
+            metadata: nil,
+            lineTag: .timeout,
+            isDestination: false,
+            isEnriching: false
+        )
+        let cmin2Meta = IPMetadata(
+            ip: "2402:4f00:f002:2::1",
+            asn: 58807,
+            asOrg: "China Mobile CMIN2",
+            isp: "China Mobile",
+            country: "United States",
+            countryCode: "US",
+            region: "District of Columbia",
+            city: "Washington",
+            rdns: nil,
+            source: .ipWhoIs,
+            fetchedAt: Date()
+        )
+        let cmin2Hop = TraceHop(
+            ttl: 11,
+            probes: [
+                ProbeResult(index: 0, responderIP: "2402:4f00:f002:2::1", rttMs: 150.1, status: .replied),
+                ProbeResult(index: 1, responderIP: "2402:4f00:f002:2::1", rttMs: 149.9, status: .replied),
+                ProbeResult(index: 2, responderIP: "2402:4f00:f002:2::1", rttMs: 149.9, status: .replied)
+            ],
+            primaryIP: "2402:4f00:f002:2::1",
+            alternateIPs: [],
+            metadata: cmin2Meta,
+            lineTag: RouteLineAnnotator.annotateHop(ip: "2402:4f00:f002:2::1", metadata: cmin2Meta),
+            isDestination: false,
+            isEnriching: false
+        )
+        let ulaMeta = IPMetadata(
+            ip: "fd00:db8:91c6::3",
+            asn: nil,
+            asOrg: nil,
+            isp: "本地局域网",
+            country: "本地网络",
+            countryCode: nil,
+            region: nil,
+            city: nil,
+            rdns: nil,
+            source: .localRule,
+            fetchedAt: Date()
+        )
+        let ulaHop = TraceHop(
+            ttl: 14,
+            probes: [
+                ProbeResult(index: 0, responderIP: "fd00:db8:91c6::3", rttMs: 193.3, status: .replied)
+            ],
+            primaryIP: "fd00:db8:91c6::3",
+            alternateIPs: [],
+            metadata: ulaMeta,
+            lineTag: RouteLineAnnotator.annotateHop(ip: "fd00:db8:91c6::3", metadata: ulaMeta),
+            isDestination: false,
+            isEnriching: false
+        )
+        let destMeta = IPMetadata(
+            ip: "2001:db8:fc:2a3::2",
+            asn: 64500,
+            asOrg: "Example LA Transit",
+            isp: "Example LA Transit",
+            country: "United States",
+            countryCode: "US",
+            region: "California",
+            city: "Los Angeles",
+            rdns: nil,
+            source: .ipWhoIs,
+            fetchedAt: Date()
+        )
+        let destHop = TraceHop(
+            ttl: 16,
+            probes: [
+                ProbeResult(index: 0, responderIP: "2001:db8:fc:2a3::2", rttMs: 148.5, status: .destinationReached),
+                ProbeResult(index: 1, responderIP: "2001:db8:fc:2a3::2", rttMs: 148.0, status: .destinationReached),
+                ProbeResult(index: 2, responderIP: "2001:db8:fc:2a3::2", rttMs: 147.9, status: .destinationReached)
+            ],
+            primaryIP: "2001:db8:fc:2a3::2",
+            alternateIPs: [],
+            metadata: destMeta,
+            lineTag: RouteLineAnnotator.annotateHop(ip: "2001:db8:fc:2a3::2", metadata: destMeta),
+            isDestination: true,
+            isEnriching: false
+        )
+
+        let refined = RouteLineAnnotator.refinePathAnnotations([publicOrigin, hiddenHop, cmin2Hop, ulaHop, destHop])
+        XCTAssertEqual(refined[3].lineTag.shortLabel, "内网互联")
+        XCTAssertEqual(refined[3].formattedLocation, "骨干/机房内网")
+        XCTAssertTrue(refined[2].formattedLocation.contains("美国西岸"))
+
+        let summary = RouteLineAnnotator.summarizePath(hops: refined, destinationReached: true)
+        XCTAssertEqual(summary.headline, "移动 CMIN2 精品线路")
+        XCTAssertFalse(summary.carrierChain.contains("局域网"))
+        XCTAssertEqual(summary.destinationLossPercent, 0)
+        XCTAssertEqual(summary.effectiveLossPercent, 0)
+        XCTAssertEqual(summary.hiddenHopCount, 1)
+
+        let record = TraceRecord(
+            id: UUID(),
+            createdAt: Date(),
+            targetInput: "2001:db8:fc:2a3::2",
+            resolvedIP: "2001:db8:fc:2a3::2",
+            ipFamily: "IPv6",
+            config: .default,
+            hops: refined,
+            summary: summary,
+            durationSeconds: 3.2
+        )
+        let plain = ReportExporter.formatPlainText(record)
+        XCTAssertTrue(plain.contains("2001:db8:fc:2a3::2"))
+        XCTAssertTrue(plain.contains("终点丢包: 0%"))
+        XCTAssertFalse(plain.contains("平均丢包:"))
+    }
+
+    func testTerminalLatencyJumpAndRateLimitingDiagnostics() {
+        let rateLimitedHop = TraceHop(
+            ttl: 3,
+            probes: [
+                ProbeResult(index: 0, responderIP: "198.51.100.157", rttMs: 5.2, status: .replied),
+                ProbeResult(index: 1, responderIP: nil, rttMs: nil, status: .timeout),
+                ProbeResult(index: 2, responderIP: "198.51.100.157", rttMs: 24.6, status: .replied)
+            ],
+            primaryIP: "198.51.100.157",
+            alternateIPs: [],
+            metadata: IPMetadata(
+                ip: "198.51.100.157", asn: 56045, asOrg: "China Mobile", isp: "China Mobile",
+                country: "China", countryCode: "CN", region: "Jiangxi", city: "Nanchang",
+                rdns: nil, source: .ipWhoIs, fetchedAt: Date()
+            ),
+            lineTag: RouteLineAnnotator.annotateHop(ip: "198.51.100.157", metadata: nil),
+            isDestination: false,
+            isEnriching: false
+        )
+        let cmin2Meta = IPMetadata(
+            ip: "223.120.200.46", asn: 58807, asOrg: "CMI", isp: "CMI",
+            country: "United States", countryCode: "US", region: "District of Columbia", city: "Washington",
+            rdns: nil, source: .ipWhoIs, fetchedAt: Date()
+        )
+        let cmin2Hop = TraceHop(
+            ttl: 12,
+            probes: [ProbeResult(index: 0, responderIP: "223.120.200.46", rttMs: 150.3, status: .replied)],
+            primaryIP: "223.120.200.46",
+            alternateIPs: [],
+            metadata: cmin2Meta,
+            lineTag: RouteLineAnnotator.annotateHop(ip: "223.120.200.46", metadata: cmin2Meta),
+            isDestination: false,
+            isEnriching: false
+        )
+        let destMeta = IPMetadata(
+            ip: "203.0.113.223", asn: 64500, asOrg: "Example LA Transit", isp: "Example LA Transit",
+            country: "United States", countryCode: "US", region: "California", city: "Los Angeles",
+            rdns: nil, source: .ipWhoIs, fetchedAt: Date()
+        )
+        let destHop = TraceHop(
+            ttl: 15,
+            probes: [
+                ProbeResult(index: 0, responderIP: "203.0.113.223", rttMs: 205.7, status: .destinationReached),
+                ProbeResult(index: 1, responderIP: "203.0.113.223", rttMs: 203.6, status: .destinationReached),
+                ProbeResult(index: 2, responderIP: "203.0.113.223", rttMs: 205.1, status: .destinationReached)
+            ],
+            primaryIP: "203.0.113.223",
+            alternateIPs: [],
+            metadata: destMeta,
+            lineTag: RouteLineAnnotator.annotateHop(ip: "203.0.113.223", metadata: destMeta),
+            isDestination: true,
+            isEnriching: false
+        )
+
+        let refined = RouteLineAnnotator.refinePathAnnotations([rateLimitedHop, cmin2Hop, destHop])
+        XCTAssertEqual(refined[0].isRateLimitedHint, true)
+
+        let summary = RouteLineAnnotator.summarizePath(hops: refined, destinationReached: true)
+        XCTAssertEqual(summary.effectiveLossPercent, 0)
+        XCTAssertTrue(summary.diagnosticNotes.contains { $0.contains("末端交接延迟突增") })
+        XCTAssertTrue(summary.diagnosticNotes.contains { $0.contains("ICMP 限速") })
+    }
+
+    func testBackwardCompatibleSummaryDecoding() throws {
+        let legacyJSON = """
+        {
+          "headline": "移动 CMI 国际优化线路",
+          "subtitle": "legacy",
+          "carrierChain": ["移动"],
+          "qualityTier": "premium",
+          "totalHops": 15,
+          "respondedHops": 13,
+          "destinationReached": true,
+          "finalRTTMs": 148.1,
+          "averageLossPercent": 15.0
+        }
+        """.data(using: .utf8)!
+        let decoded = try JSONDecoder().decode(RoutePathSummary.self, from: legacyJSON)
+        XCTAssertEqual(decoded.headline, "移动 CMI 国际优化线路")
+        XCTAssertNil(decoded.destinationLossPercent)
+        XCTAssertEqual(decoded.hiddenHopCount, 0)
+        XCTAssertTrue(decoded.diagnosticNotes.isEmpty)
+    }
+
     // MARK: - Helper
 
     private func makeHop(ttl: Int, ip: String, rtt: Double, isDest: Bool = false) -> TraceHop {
