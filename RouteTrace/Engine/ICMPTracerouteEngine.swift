@@ -283,11 +283,12 @@ final class ICMPTracerouteEngine: Sendable {
                 var fromStorage = sockaddr_storage()
                 var fromLen = socklen_t(MemoryLayout<sockaddr_storage>.size)
 
+                let bufferCount = recvBuffer.count
                 let bytesRead = recvBuffer.withUnsafeMutableBytes { rawBuf in
                     guard let base = rawBuf.baseAddress else { return -1 }
                     return withUnsafeMutablePointer(to: &fromStorage) {
                         $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { saPtr in
-                            recvfrom(fd, base, recvBuffer.count, MSG_DONTWAIT, saPtr, &fromLen)
+                            recvfrom(fd, base, bufferCount, MSG_DONTWAIT, saPtr, &fromLen)
                         }
                     }
                 }
